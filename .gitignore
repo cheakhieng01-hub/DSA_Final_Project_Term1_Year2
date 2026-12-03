@@ -3,6 +3,7 @@
 *.out
 bin/
 obj/
+build/
 .vscode/
 *.layout
 *.depend
