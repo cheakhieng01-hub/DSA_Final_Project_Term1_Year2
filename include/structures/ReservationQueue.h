@@ -18,19 +18,29 @@ public:
     ReservationQueue();
     ~ReservationQueue();
 
-    // TODO(KHEANG, W5): add student at rear; return false if already in queue
-    bool enqueue(const std::string& studentId, const std::string& timestamp);
+    bool contains(const std::string& studentId) const {
+        for (ReservationNode* cur = front; cur != nullptr; cur = cur->next) {
+            if (cur->studentId == studentId)
+                return true;
+        }
+        return false;
+    }
 
-    // TODO(KHEANG, W5): remove first student into studentId; false if empty
+    bool enqueue(const std::string& studentId,
+                 const std::string& timestamp);
+
+    // Remove first student
     bool dequeue(std::string& studentId);
 
-    // TODO(KHEANG, W5)
+    // Check whether queue is empty
     bool isEmpty() const;
+
+    // Return number of students
     int size() const;
 
-    // TODO(KHEANG, W5): 1 = first in line, 0 = not in queue
+    // Return student's position
     int positionOf(const std::string& studentId) const;
 
-    // TODO(KHEANG, W5): print waiting students for librarian view
+    // Display waiting students
     void display() const;
-};
+};

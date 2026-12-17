@@ -22,26 +22,16 @@ public:
     BookList();
     ~BookList();
 
-    // TODO(KHEANG, W4): validate, reject duplicate ISBN, then insert
+    // Adds a node at the END without any checks (used by File I/O when loading).
+    BookNode* appendUnchecked(const Book& book);
+
     bool addBook(const Book& book);
-
-    // TODO(KHEANG, W4): find by ISBN (linear walk), nullptr if not found
     BookNode* findByISBN(const std::string& isbn) const;
-
-    // TODO(KHEANG, W4): linear search by title / author
     std::vector<BookNode*> searchByTitle(const std::string& title) const;
     std::vector<BookNode*> searchByAuthor(const std::string& author) const;
-
-    // TODO(KHEANG, W4): replace details of an existing book
     bool updateBook(const Book& book);
-
-    // TODO(KHEANG, W4): remove only if no active borrow records exist
     bool removeBook(const std::string& isbn, const BorrowList& borrows);
-
-    // TODO(KHEANG, W4): print all books in a formatted table
     void displayAll() const;
-
-    // TODO(KHEANG, W4): print total / borrowed / available copies of one book
     void displayAvailability(const std::string& isbn) const;
 
     BookNode* getHead() const;

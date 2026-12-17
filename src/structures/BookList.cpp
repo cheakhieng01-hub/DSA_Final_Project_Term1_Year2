@@ -5,22 +5,26 @@
 #include <iomanip>
 #include <cctype>
 
-// Small helpers for the book list (text search and table printing)
-static std::string toLowerStr(std::string s) {
-    for (char& c : s) c = (char)std::tolower((unsigned char)c);
-    return s;
-}
-
-// Cut long text so table columns stay lined up.
-static std::string fitText(const std::string& s, std::size_t width) {
-    if (s.size() <= width) return s;
-    return s.substr(0, width - 2) + "..";
-}
-
 BookList::BookList() {}
 
 BookList::~BookList() {
     // TODO(PHANEA, W9): free all nodes
+}
+
+// Adds a node at the END of the list WITHOUT checking anything.
+// Used by File I/O when loading books.csv.
+BookNode* BookList::appendUnchecked(const Book& book) {
+    BookNode* node = new BookNode;
+    node->data = book;
+    if (head == nullptr) {
+        head = node;
+    } else {
+        BookNode* cur = head;
+        while (cur->next != nullptr) cur = cur->next;   // walk to the last node
+        cur->next = node;
+    }
+    count++;
+    return node;
 }
 
 // Register a NEW book. A new book starts with all copies available.
@@ -33,16 +37,7 @@ bool BookList::addBook(const Book& book) {
     if (!validateBook(b, err)) return false;
     if (findByISBN(b.isbn) != nullptr) return false;     // ISBN must be unique
 
-    BookNode* node = new BookNode;
-    node->data = b;
-    if (head == nullptr) {
-        head = node;
-    } else {
-        BookNode* cur = head;
-        while (cur->next != nullptr) cur = cur->next;   // walk to the last node
-        cur->next = node;
-    }
-    count++;
+    appendUnchecked(b);
     return true;
 }
 

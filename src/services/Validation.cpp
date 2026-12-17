@@ -5,14 +5,14 @@
 bool isValidISBN(const std::string& isbn) {
     if (isbn.size() == 13) {
         for (char c : isbn)
-            if (!std::isdigit((unsigned char)c)) return false;
+            if (!std::isdigit(static_cast<unsigned char>(c))) return false;
         return true;
     }
     if (isbn.size() == 10) {
         for (int i = 0; i < 9; i++)
-            if (!std::isdigit((unsigned char)isbn[i])) return false;
+            if (!std::isdigit(static_cast<unsigned char>(isbn[i]))) return false;
         char last = isbn[9];
-        return std::isdigit((unsigned char)last) || last == 'X';
+        return std::isdigit(static_cast<unsigned char>(last)) || last == 'X';
     }
     return false;
 }
@@ -35,14 +35,34 @@ bool validateBook(const Book& book, std::string& errorMsg) {
     return true;
 }
 
-std::string trim(const std::string& s) {
+// Lower-case copy of the text (search without caring about capitals).
+std::string toLowerStr(std::string s) {
+    for (char& c : s)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
 }
 
-bool isBlank(const std::string& s) {
-    return s.empty();
+// Cut long text so table columns stay lined up.
+std::string fitText(const std::string& s, std::size_t width) {
+    if (s.size() <= width) return s;
+    return s.substr(0, width - 2) + "..";
 }
 
+// Remove spaces / tabs / newlines at both ends.
+std::string trim(const std::string& s) {
+    std::size_t first = 0;
+    while (first < s.size() && std::isspace(static_cast<unsigned char>(s[first]))) first++;
+    std::size_t last = s.size();
+    while (last > first && std::isspace(static_cast<unsigned char>(s[last - 1]))) last--;
+    return s.substr(first, last - first);
+}
+
+// True if the text is empty or only spaces.
+bool isBlank(const std::string& s) {
+    return trim(s).empty();
+}
+
+// ---- Still TODO(PHANEA, W9) ----
 bool isNonNegativeInt(const std::string& s) {
     (void)s;
     return false;
