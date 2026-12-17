@@ -21,5 +21,6 @@ public:
     bool peek(ReturnEntry& out) const;
     bool isEmpty() const;
     int size() const;
+    const ReturnNode* getTop() const { return top; }
     void display(int limit = 5) const;
 };

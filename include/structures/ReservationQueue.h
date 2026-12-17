@@ -38,6 +38,8 @@ public:
     // Return number of students
     int size() const;
 
+    const ReservationNode* getFront() const { return front; }
+
     // Return student's position
     int positionOf(const std::string& studentId) const;
 
