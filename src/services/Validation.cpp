@@ -1,5 +1,7 @@
 #include "services/Validation.h"
 #include <cctype>
+#include <cstddef>
+#include <ctime>
 
 // ISBN-13 = 13 digits.  ISBN-10 = 9 digits followed by a digit or 'X'.
 bool isValidISBN(const std::string& isbn) {
@@ -64,14 +66,45 @@ bool isBlank(const std::string& s) {
 
 // ---- Still TODO(PHANEA, W9) ----
 bool isNonNegativeInt(const std::string& s) {
-    (void)s;
+    //(void)s;
+    if(s.empty()){
     return false;
+    }
+    for(char ch:s){
+        if(!std::isdigit(static_cast<unsigned char>(ch))){
+            return false;
+        }
+    }
+    return true;
 }
 
 std::string todayDate() {
+    std::time_t now = std::time(nullptr);
+    std::tm* localTime = std::localtime(&now);
+
+    if (localTime == nullptr){
     return "0000-00-00";
+    }
+    char buffer[32];
+    if (std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", localTime) == 0) {
+        return "0000-00-00";
+    }
+
+    return std::string(buffer);
+
 }
 
 std::string nowTimestamp() {
+    std::time_t now = std::time(nullptr);
+    std::tm* localTime = std::localtime(&now);
+
+    if (localTime == nullptr) {
     return "0000-00-00 00:00";
+    }
+    char buffer[32];
+    if (std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", localTime) == 0) {
+        return "0000-00-00 00:00";
+    }
+
+    return std::string(buffer);
 }
