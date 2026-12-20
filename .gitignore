@@ -1,6 +1,8 @@
 *.exe
+*.dll
 *.o
 *.out
+imgui.ini
 bin/
 obj/
 build/
