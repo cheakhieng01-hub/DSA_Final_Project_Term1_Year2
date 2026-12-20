@@ -47,6 +47,7 @@ int ReturnStack::size() const {
 // Print the last `limit` returns, newest first.
 void ReturnStack::display(int limit) const {
     if (top == nullptr) { std::cout << "(no recent returns)" << std::endl; return; }
+    if (limit <= 0) return;
     std::cout << std::left << std::setw(11) << "Borrow ID" << std::setw(15) << "ISBN"
               << std::setw(12) << "Student ID" << "Return Date" << std::endl;
     std::cout << std::string(50, '-') << std::endl;

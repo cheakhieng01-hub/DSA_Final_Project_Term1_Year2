@@ -52,6 +52,7 @@ BookNode* BookList::findByISBN(const std::string& isbn) const {
 std::vector<BookNode*> BookList::searchByTitle(const std::string& title) const {
     std::vector<BookNode*> results;
     std::string key = toLowerStr(trim(title));
+    if (key.empty()) return results;
     for (BookNode* cur = head; cur != nullptr; cur = cur->next)
         if (toLowerStr(cur->data.title).find(key) != std::string::npos)
             results.push_back(cur);
@@ -61,6 +62,7 @@ std::vector<BookNode*> BookList::searchByTitle(const std::string& title) const {
 std::vector<BookNode*> BookList::searchByAuthor(const std::string& author) const {
     std::vector<BookNode*> results;
     std::string key = toLowerStr(trim(author));
+    if (key.empty()) return results;
     for (BookNode* cur = head; cur != nullptr; cur = cur->next)
         if (toLowerStr(cur->data.author).find(key) != std::string::npos)
             results.push_back(cur);
@@ -131,10 +133,13 @@ void BookList::displayAvailability(const std::string& isbn) const {
     BookNode* node = findByISBN(isbn);
     if (node == nullptr) { std::cout << "Book not found." << std::endl; return; }
     const Book& b = node->data;
+    int borrowed = b.totalCopies - b.availableCopies;
+    if (borrowed < 0) borrowed = 0;
     std::cout << b.title << " (" << b.isbn << ")" << std::endl;
     std::cout << "  Total copies    : " << b.totalCopies << std::endl;
-    std::cout << "  Borrowed copies : " << (b.totalCopies - b.availableCopies) << std::endl;
+    std::cout << "  Borrowed copies : " << borrowed << std::endl;
     std::cout << "  Available copies: " << b.availableCopies << std::endl;
+    std::cout << "  Reservations    : " << node->reservations.size() << std::endl;
 }
 
 BookNode* BookList::getHead() const {
