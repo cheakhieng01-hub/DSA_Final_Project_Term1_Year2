@@ -6,6 +6,14 @@ BorrowList::BorrowList() {}
 
 BorrowList::~BorrowList() {
     // TODO(PHANEA, W9): free all nodes
+    BorrowNode* current = head;
+    while (current != nullptr) {
+        BorrowNode* temp = current;
+        current = current->next;
+        delete temp;
+    }
+    head = nullptr;
+    count = 0;
 }
 
 std::string BorrowList::generateBorrowId() {

@@ -7,6 +7,14 @@ ReturnStack::ReturnStack() {}
 
 ReturnStack::~ReturnStack() {
     // TODO(PHANEA, W9): free all nodes
+    ReturnNode* current = top;
+    while (current != nullptr) {
+        ReturnNode* temp = current;
+        current = current->next;
+        delete temp;
+    }
+    top = nullptr;
+    count = 0;
 }
 
 // Put a new return on TOP of the stack.

@@ -1,9 +1,23 @@
 #include "structures/BookBST.h"
 
+namespace {
+
+void freeBSTNodes(BSTNode* node) {
+    if (node == nullptr) {
+        return;
+    }
+    freeBSTNodes(node->left);
+    freeBSTNodes(node->right);
+    delete node;
+}
+
+}  // namespace
+
 BookBST::BookBST() {}
 
 BookBST::~BookBST() {
-    // TODO(PHANEA, W9): free all nodes
+    freeBSTNodes(root);
+    root = nullptr;
 }
 
 void BookBST::insert(BookNode* book) {

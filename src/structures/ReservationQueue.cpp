@@ -7,6 +7,15 @@ ReservationQueue::ReservationQueue() {}
 
 ReservationQueue::~ReservationQueue() {
     // TODO(PHANEA, W9): free all nodes
+    ReservationNode* current = front;
+    while (current != nullptr) {
+        ReservationNode* temp = current;
+        current = current->next;
+        delete temp;
+    }
+    front = nullptr;
+    rear = nullptr;
+    count = 0;
 }
 
 // Add a student at the REAR. False if the ID is blank or already in the queue.

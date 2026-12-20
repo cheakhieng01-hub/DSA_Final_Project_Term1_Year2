@@ -9,6 +9,14 @@ BookList::BookList() {}
 
 BookList::~BookList() {
     // TODO(PHANEA, W9): free all nodes
+    BookNode* current = head;
+    while (current != nullptr) {
+        BookNode* temp = current;
+        current = current->next;
+        delete temp;
+    }
+    head = nullptr;
+    count = 0;
 }
 
 // Adds a node at the END of the list WITHOUT checking anything.
