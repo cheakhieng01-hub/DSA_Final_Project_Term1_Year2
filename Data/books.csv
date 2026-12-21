@@ -1,0 +1,6 @@
+isbn,title,author,category,totalCopies,availableCopies
+"9780131103627","The C Programming Language","Brian Kernighan","Programming",2,1
+"9780262033848","Introduction to Algorithms","Thomas H. Cormen","Algorithms",1,0
+"9780132350884","Clean Code","Robert C. Martin","Software Engineering",3,3
+"9781491957660","Python for Data Analysis","Wes McKinney","Data Science",2,2
+"9780321563842","The C++ Programming Language","Bjarne Stroustrup","Programming",2,1
