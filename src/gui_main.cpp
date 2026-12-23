@@ -444,7 +444,7 @@ static void drawBooksTab(AppContext& ctx, GuiState& state) {
         ImGui::TableSetColumnIndex(0);
         ImGui::TextDisabled("ISBN");
         ImGui::SetNextItemWidth(-FLT_MIN);
-        ImGui::InputTextWithHint("##book_isbn", "e.g. 978-0-13-110362-7", state.bookIsbn, sizeof(state.bookIsbn));
+        ImGui::InputTextWithHint("##book_isbn", "e.g. 9780131103627", state.bookIsbn, sizeof(state.bookIsbn));
 
         ImGui::TableSetColumnIndex(1);
         ImGui::TextDisabled("Category");
@@ -468,11 +468,9 @@ static void drawBooksTab(AppContext& ctx, GuiState& state) {
     ImGui::Spacing();
     ImGui::SetNextItemWidth(130);
     ImGui::InputInt("Total Copies", &state.bookTotalCopies);
+    if (state.bookTotalCopies < 1) state.bookTotalCopies = 1;
     ImGui::SameLine(0, 20);
-    ImGui::SetNextItemWidth(130);
-    ImGui::InputInt("Available", &state.bookAvailableCopies);
-    if (state.bookTotalCopies < 0) state.bookTotalCopies = 0;
-    if (state.bookAvailableCopies < 0) state.bookAvailableCopies = 0;
+    ImGui::TextDisabled("Available: %d (auto)", state.bookAvailableCopies);
 
     ImGui::SameLine(0, 24);
     if (greenButton("Add Book", ImVec2(115, 0))) {
@@ -483,8 +481,9 @@ static void drawBooksTab(AppContext& ctx, GuiState& state) {
         b.category = trim(state.bookCategory);
         b.totalCopies = state.bookTotalCopies;
         b.availableCopies = state.bookTotalCopies;
-        if (isBlank(b.isbn) || isBlank(b.title) || isBlank(b.author) || isBlank(b.category)) {
-            setStatus(state, "ISBN, Title, Author, and Category cannot be blank.", true);
+        std::string err;
+        if (!validateBook(b, err)) {
+            setStatus(state, err, true);
         } else if (ctx.books.findByISBN(b.isbn) != nullptr) {
             setStatus(state, "Book with ISBN \"" + b.isbn + "\" already exists.", true);
         } else if (ctx.books.addBook(b)) {
@@ -492,6 +491,7 @@ static void drawBooksTab(AppContext& ctx, GuiState& state) {
             if (inserted != nullptr) {
                 ctx.bst.insert(inserted);
             }
+            state.bookAvailableCopies = b.availableCopies;
             setStatus(state, "Added book \"" + b.isbn + "\".");
         } else {
             setStatus(state, "Failed to add book.", true);
@@ -505,15 +505,19 @@ static void drawBooksTab(AppContext& ctx, GuiState& state) {
         b.author = trim(state.bookAuthor);
         b.category = trim(state.bookCategory);
         b.totalCopies = state.bookTotalCopies;
-        b.availableCopies = state.bookAvailableCopies;
-        if (isBlank(b.isbn) || isBlank(b.title) || isBlank(b.author) || isBlank(b.category)) {
-            setStatus(state, "All book fields are required.", true);
-        } else if (b.availableCopies > b.totalCopies) {
-            setStatus(state, "Available copies cannot exceed total copies.", true);
+        b.availableCopies = state.bookTotalCopies;
+        std::string err;
+        BookNode* existing = ctx.books.findByISBN(b.isbn);
+        if (existing == nullptr) {
+            setStatus(state, "Book \"" + b.isbn + "\" not found.", true);
+        } else if (!validateBook(b, err)) {
+            setStatus(state, err, true);
         } else if (ctx.books.updateBook(b)) {
+            state.bookAvailableCopies = existing->data.availableCopies;
             setStatus(state, "Updated book \"" + b.isbn + "\".");
         } else {
-            setStatus(state, "Book \"" + b.isbn + "\" not found.", true);
+            int borrowed = existing->data.totalCopies - existing->data.availableCopies;
+            setStatus(state, "Total copies cannot be less than borrowed copies (" + std::to_string(borrowed) + ").", true);
         }
     }
     ImGui::SameLine();
@@ -695,7 +699,7 @@ static void drawBorrowReturnTab(AppContext& ctx, GuiState& state) {
         ImGui::TableSetColumnIndex(1);
         ImGui::TextDisabled("Book ISBN");
         ImGui::SetNextItemWidth(-FLT_MIN);
-        ImGui::InputTextWithHint("##brw_isbn", "e.g. 978-...", state.borrowIsbn, sizeof(state.borrowIsbn));
+        ImGui::InputTextWithHint("##brw_isbn", "e.g. 9780131103627", state.borrowIsbn, sizeof(state.borrowIsbn));
         ImGui::EndTable();
     }
 
@@ -771,7 +775,7 @@ static void drawBorrowReturnTab(AppContext& ctx, GuiState& state) {
     ImGui::InputTextWithHint("##ret_sid", "e.g. S001", state.returnStudentId, sizeof(state.returnStudentId));
     ImGui::SameLine();
     ImGui::SetNextItemWidth(halfIn);
-    ImGui::InputTextWithHint("##ret_isbn", "e.g. 978-...", state.returnIsbn, sizeof(state.returnIsbn));
+    ImGui::InputTextWithHint("##ret_isbn", "e.g. 9780131103627", state.returnIsbn, sizeof(state.returnIsbn));
     ImGui::SameLine();
     if (ImGui::Button("Return by Student", ImVec2(btnW, 0))) {
         std::string sid = trim(state.returnStudentId);

@@ -6,7 +6,6 @@
 ReservationQueue::ReservationQueue() {}
 
 ReservationQueue::~ReservationQueue() {
-    // TODO(PHANEA, W9): free all nodes
     ReservationNode* current = front;
     while (current != nullptr) {
         ReservationNode* temp = current;
@@ -18,13 +17,12 @@ ReservationQueue::~ReservationQueue() {
     count = 0;
 }
 
-// Add a student at the REAR. False if the ID is blank or already in the queue.
 bool ReservationQueue::enqueue(const std::string& studentId, const std::string& timestamp) {
     if (isBlank(studentId) || contains(studentId)) return false;
     ReservationNode* node = new ReservationNode;
     node->studentId = studentId;
     node->requestTimestamp = timestamp;
-    if (rear == nullptr) {           // queue was empty
+    if (rear == nullptr) {
         front = rear = node;
     } else {
         rear->next = node;
@@ -34,13 +32,12 @@ bool ReservationQueue::enqueue(const std::string& studentId, const std::string& 
     return true;
 }
 
-// Remove the student at the FRONT and give back their ID. False if empty.
 bool ReservationQueue::dequeue(std::string& studentId) {
     if (front == nullptr) return false;
     ReservationNode* node = front;
     studentId = node->studentId;
     front = front->next;
-    if (front == nullptr) rear = nullptr;   // queue became empty
+    if (front == nullptr) rear = nullptr;
     delete node;
     count--;
     return true;
@@ -54,7 +51,7 @@ int ReservationQueue::size() const {
     return count;
 }
 
-// 1 = first in line, 0 = this student is not in the queue.
+// Returns 1-based queue position, or 0 if not in queue
 int ReservationQueue::positionOf(const std::string& studentId) const {
     int position = 1;
     for (ReservationNode* cur = front; cur != nullptr; cur = cur->next, position++)

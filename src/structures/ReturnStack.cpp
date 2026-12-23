@@ -6,7 +6,6 @@
 ReturnStack::ReturnStack() {}
 
 ReturnStack::~ReturnStack() {
-    // TODO(PHANEA, W9): free all nodes
     ReturnNode* current = top;
     while (current != nullptr) {
         ReturnNode* temp = current;
@@ -17,7 +16,6 @@ ReturnStack::~ReturnStack() {
     count = 0;
 }
 
-// Put a new return on TOP of the stack.
 void ReturnStack::push(const ReturnEntry& entry) {
     ReturnNode* node = new ReturnNode;
     node->data = entry;
@@ -26,7 +24,6 @@ void ReturnStack::push(const ReturnEntry& entry) {
     count++;
 }
 
-// Take the most recent return off the stack. False if the stack is empty.
 bool ReturnStack::pop(ReturnEntry& out) {
     if (top == nullptr) return false;
     ReturnNode* node = top;
@@ -37,7 +34,6 @@ bool ReturnStack::pop(ReturnEntry& out) {
     return true;
 }
 
-// Look at the most recent return without removing it.
 bool ReturnStack::peek(ReturnEntry& out) const {
     if (top == nullptr) return false;
     out = top->data;
@@ -52,7 +48,6 @@ int ReturnStack::size() const {
     return count;
 }
 
-// Print the last `limit` returns, newest first.
 void ReturnStack::display(int limit) const {
     if (top == nullptr) { std::cout << "(no recent returns)" << std::endl; return; }
     if (limit <= 0) return;

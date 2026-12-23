@@ -22,7 +22,7 @@ public:
     BookList();
     ~BookList();
 
-    // Adds a node at the END without any checks (used by File I/O when loading).
+    // Direct append used by CSV loader (already validated)
     BookNode* appendUnchecked(const Book& book);
 
     bool addBook(const Book& book);

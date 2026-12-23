@@ -1,16 +1,24 @@
 #include "services/LibraryEngine.h"
 #include "services/Validation.h"
 
+namespace {
+
+BookNode* lookupBook(const AppContext& ctx, const std::string& isbn) {
+    BookNode* node = ctx.bst.search(isbn);
+    return (node != nullptr) ? node : ctx.books.findByISBN(isbn);
+}
+
+}
+
 BorrowResult borrowBook(AppContext& ctx, const std::string& studentId,
                         const std::string& isbn, std::string& outBorrowId) {
     outBorrowId.clear();
 
-    StudentNode* studentNode = ctx.students.findById(studentId);
-    if (studentNode == nullptr) {
+    if (ctx.students.findById(studentId) == nullptr) {
         return BorrowResult::INVALID_STUDENT;
     }
 
-    BookNode* bookNode = ctx.books.findByISBN(isbn);
+    BookNode* bookNode = lookupBook(ctx, isbn);
     if (bookNode == nullptr) {
         return BorrowResult::INVALID_BOOK;
     }
@@ -38,12 +46,11 @@ bool joinReservationQueue(AppContext& ctx, const std::string& studentId,
                           const std::string& isbn, int& outPosition) {
     outPosition = 0;
 
-    StudentNode* studentNode = ctx.students.findById(studentId);
-    if (studentNode == nullptr) {
+    if (ctx.students.findById(studentId) == nullptr) {
         return false;
     }
 
-    BookNode* bookNode = ctx.books.findByISBN(isbn);
+    BookNode* bookNode = lookupBook(ctx, isbn);
     if (bookNode == nullptr) {
         return false;
     }
@@ -75,11 +82,22 @@ ReturnResult returnByBorrowId(AppContext& ctx, const std::string& borrowId,
     entry.returnDate = recordNode->data.returnDate;
     ctx.recentReturns.push(entry);
 
-    BookNode* bookNode = ctx.books.findByISBN(recordNode->data.isbn);
+    BookNode* bookNode = lookupBook(ctx, recordNode->data.isbn);
     if (bookNode != nullptr) {
-        if (!bookNode->reservations.isEmpty()) {
+        // Hand the returned copy straight to the next valid student waiting in queue
+        while (!bookNode->reservations.isEmpty()) {
             std::string nextStudent;
-            if (bookNode->reservations.dequeue(nextStudent)) {
+            if (bookNode->reservations.dequeue(nextStudent) &&
+                ctx.students.findById(nextStudent) != nullptr) {
+                BorrowRecord nextRecord;
+                nextRecord.borrowId = ctx.borrows.generateBorrowId();
+                nextRecord.studentId = nextStudent;
+                nextRecord.isbn = recordNode->data.isbn;
+                nextRecord.borrowDate = todayDate();
+                nextRecord.returnDate = "";
+                nextRecord.status = "Borrowed";
+                ctx.borrows.addRecord(nextRecord);
+
                 reservedFor = nextStudent;
                 return ReturnResult::RESERVED_FOR_NEXT;
             }

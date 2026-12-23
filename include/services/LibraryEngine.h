@@ -28,7 +28,6 @@ enum class ReturnResult {
     NOT_FOUND
 };
 
-// TODO(KEN, W5): borrow, reserve, and return operations
 BorrowResult borrowBook(AppContext& ctx, const std::string& studentId,
                         const std::string& isbn, std::string& outBorrowId);
 

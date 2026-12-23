@@ -44,7 +44,7 @@ int extractBorrowNumber(const std::string& borrowId) {
     return 0;
 }
 
-}  // namespace
+}
 
 std::vector<std::string> splitCSV(const std::string& line) {
     std::vector<std::string> fields;
@@ -278,7 +278,7 @@ bool loadBorrows(BorrowList& borrows, const std::string& path) {
         record.studentId = trim(fields[1]);
         record.isbn = trim(fields[2]);
         record.borrowDate = trim(fields[3]);
-        record.returnDate = trim(fields[4]);  // Blank while status is "Borrowed"
+        record.returnDate = trim(fields[4]);
         record.status = trim(fields[5]);
 
         if (isBlank(record.borrowId) || isBlank(record.studentId) ||

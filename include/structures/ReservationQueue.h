@@ -26,23 +26,11 @@ public:
         return false;
     }
 
-    bool enqueue(const std::string& studentId,
-                 const std::string& timestamp);
-
-    // Remove first student
+    bool enqueue(const std::string& studentId, const std::string& timestamp);
     bool dequeue(std::string& studentId);
-
-    // Check whether queue is empty
     bool isEmpty() const;
-
-    // Return number of students
     int size() const;
-
     const ReservationNode* getFront() const { return front; }
-
-    // Return student's position
     int positionOf(const std::string& studentId) const;
-
-    // Display waiting students
     void display() const;
-};
+};

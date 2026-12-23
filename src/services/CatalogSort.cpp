@@ -1,17 +1,16 @@
 #include "services/CatalogSort.h"
 #include "services/Validation.h"
 
-// Insertion sort on the linked list. We RELINK the nodes (we do not copy the
-// books), so each book keeps its reservation queue. Equal books keep their order.
+// Insertion sort by relinking nodes so each book keeps its reservation queue
 void sortBooks(BookList& books, BookOrder before) {
-    BookNode* sorted = nullptr;               // new list, built one node at a time
+    BookNode* sorted = nullptr;
     BookNode* cur = books.getHead();
 
     while (cur != nullptr) {
-        BookNode* next = cur->next;           // remember the rest of the old list
+        BookNode* next = cur->next;
 
         if (sorted == nullptr || before(cur->data, sorted->data)) {
-            cur->next = sorted;               // goes to the front of the sorted list
+            cur->next = sorted;
             sorted = cur;
         } else {
             BookNode* p = sorted;

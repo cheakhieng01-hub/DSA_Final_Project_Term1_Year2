@@ -1,15 +1,10 @@
 #include <iostream>
-#include "ui/Menu.h"
 #include <iomanip>
-#include "services/Validation.h"
-#include "services/CatalogSort.h"
 #include <string>
 #include <vector>
-
-/*void runMenu(AppContext& ctx) {
-    (void)ctx;
-    std::cout << "[Menu not implemented yet]\n";
-}*/
+#include "ui/Menu.h"
+#include "services/Validation.h"
+#include "services/CatalogSort.h"
 
 namespace {
 
@@ -285,6 +280,12 @@ void handleAddBook(AppContext& ctx) {
     book.totalCopies = totalCopies;
     book.availableCopies = totalCopies;
 
+    std::string err;
+    if (!validateBook(book, err)) {
+        std::cout << "Error: " << err << "\n";
+        return;
+    }
+
     if (ctx.books.addBook(book)) {
         BookNode* inserted = ctx.books.findByISBN(isbn);
         if (inserted != nullptr) {
@@ -323,11 +324,11 @@ void handleUpdateBook(AppContext& ctx) {
         return;
     }
 
+    int borrowed = existing->data.totalCopies - existing->data.availableCopies;
     int newTotal = readNonNegativeInt("New Total Copies: ");
-    int newAvailable = readNonNegativeInt("New Available Copies: ");
-
-    if (newAvailable > newTotal) {
-        std::cout << "Error: Available copies cannot exceed total copies.\n";
+    if (newTotal < borrowed) {
+        std::cout << "Error: Total copies cannot be less than currently borrowed copies ("
+                  << borrowed << ").\n";
         return;
     }
 
@@ -337,7 +338,13 @@ void handleUpdateBook(AppContext& ctx) {
     updated.author = newAuthor;
     updated.category = newCategory;
     updated.totalCopies = newTotal;
-    updated.availableCopies = newAvailable;
+    updated.availableCopies = newTotal - borrowed;
+
+    std::string err;
+    if (!validateBook(updated, err)) {
+        std::cout << "Error: " << err << "\n";
+        return;
+    }
 
     if (ctx.books.updateBook(updated)) {
         std::cout << "Book \"" << isbn << "\" updated successfully.\n";

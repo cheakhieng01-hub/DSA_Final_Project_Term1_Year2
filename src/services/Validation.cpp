@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <ctime>
 
-// ISBN-13 = 13 digits.  ISBN-10 = 9 digits followed by a digit or 'X'.
+// Accepts 13 digits (ISBN-13) or 9 digits + digit/'X' (ISBN-10)
 bool isValidISBN(const std::string& isbn) {
     if (isbn.size() == 13) {
         for (char c : isbn)
@@ -19,7 +19,6 @@ bool isValidISBN(const std::string& isbn) {
     return false;
 }
 
-// Checks every field of a book. On failure, errorMsg tells the user what to fix.
 bool validateBook(const Book& book, std::string& errorMsg) {
     if (!isValidISBN(book.isbn)) {
         errorMsg = "ISBN must be 13 digits (or 10 characters for the old format).";
@@ -37,20 +36,17 @@ bool validateBook(const Book& book, std::string& errorMsg) {
     return true;
 }
 
-// Lower-case copy of the text (search without caring about capitals).
 std::string toLowerStr(std::string s) {
     for (char& c : s)
         c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
 }
 
-// Cut long text so table columns stay lined up.
 std::string fitText(const std::string& s, std::size_t width) {
     if (s.size() <= width) return s;
     return s.substr(0, width - 2) + "..";
 }
 
-// Remove spaces / tabs / newlines at both ends.
 std::string trim(const std::string& s) {
     std::size_t first = 0;
     while (first < s.size() && std::isspace(static_cast<unsigned char>(s[first]))) first++;
@@ -59,19 +55,16 @@ std::string trim(const std::string& s) {
     return s.substr(first, last - first);
 }
 
-// True if the text is empty or only spaces.
 bool isBlank(const std::string& s) {
     return trim(s).empty();
 }
 
-// ---- Still TODO(PHANEA, W9) ----
 bool isNonNegativeInt(const std::string& s) {
-    //(void)s;
-    if(s.empty()){
-    return false;
+    if (s.empty()) {
+        return false;
     }
-    for(char ch:s){
-        if(!std::isdigit(static_cast<unsigned char>(ch))){
+    for (char ch : s) {
+        if (!std::isdigit(static_cast<unsigned char>(ch))) {
             return false;
         }
     }
@@ -81,30 +74,25 @@ bool isNonNegativeInt(const std::string& s) {
 std::string todayDate() {
     std::time_t now = std::time(nullptr);
     std::tm* localTime = std::localtime(&now);
-
-    if (localTime == nullptr){
-    return "0000-00-00";
+    if (localTime == nullptr) {
+        return "0000-00-00";
     }
     char buffer[32];
     if (std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", localTime) == 0) {
         return "0000-00-00";
     }
-
     return std::string(buffer);
-
 }
 
 std::string nowTimestamp() {
     std::time_t now = std::time(nullptr);
     std::tm* localTime = std::localtime(&now);
-
     if (localTime == nullptr) {
-    return "0000-00-00 00:00";
+        return "0000-00-00 00:00";
     }
     char buffer[32];
     if (std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", localTime) == 0) {
         return "0000-00-00 00:00";
     }
-
     return std::string(buffer);
 }

@@ -8,5 +8,4 @@ enum class Role {
     STUDENT
 };
 
-// TODO(KEN, W5): console menu & role navigation loop
 void runMenu(AppContext& ctx);

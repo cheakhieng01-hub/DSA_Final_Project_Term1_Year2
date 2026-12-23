@@ -5,7 +5,6 @@
 BorrowList::BorrowList() {}
 
 BorrowList::~BorrowList() {
-    // TODO(PHANEA, W9): free all nodes
     BorrowNode* current = head;
     while (current != nullptr) {
         BorrowNode* temp = current;
